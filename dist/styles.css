@@ -4616,3 +4616,222 @@ pre code,
     flex-wrap: wrap;
   }
 }
+
+/* ==========================================================================
+   Complete Official Silicon Datasheet Categories & Mega Directory Extensions
+   ========================================================================== */
+.hw-datasheet-section {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 1.15rem;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.hw-datasheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.95rem;
+}
+.hw-datasheet-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.hw-datasheet-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64d2ff;
+}
+.hw-datasheet-summary {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+.hw-datasheet-toggle-btn {
+  padding: 0.42rem 0.85rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.hw-datasheet-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.hw-datasheet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 0.85rem;
+}
+.hw-datasheet-card {
+  background: rgba(14, 15, 22, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 2px solid rgba(100, 210, 255, 0.45);
+  border-radius: 12px;
+  padding: 0.85rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.hw-ds-accent-blue { border-top-color: rgba(41, 151, 255, 0.65); }
+.hw-ds-accent-green { border-top-color: rgba(48, 209, 88, 0.65); }
+.hw-ds-accent-purple { border-top-color: rgba(191, 90, 242, 0.65); }
+.hw-ds-accent-amber { border-top-color: rgba(255, 159, 10, 0.65); }
+.hw-ds-accent-cyan { border-top-color: rgba(100, 210, 255, 0.65); }
+
+.hw-datasheet-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.hw-datasheet-card-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+.hw-datasheet-card-count {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.7);
+}
+.hw-datasheet-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+.hw-datasheet-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.77rem;
+  line-height: 1.38;
+}
+.hw-datasheet-key {
+  color: rgba(255, 255, 255, 0.52);
+  flex-shrink: 0;
+  max-width: 48%;
+}
+.hw-datasheet-val {
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 500;
+  text-align: right;
+  word-break: break-word;
+}
+
+/* Mega Directory Filters & Expandable Row Specs */
+.hw-mega-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.hw-mega-filter-pill {
+  padding: 0.34rem 0.78rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.hw-mega-filter-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+.hw-mega-filter-pill.active {
+  background: rgba(10, 132, 255, 0.22);
+  border-color: rgba(10, 132, 255, 0.55);
+  color: #ffffff;
+  font-weight: 600;
+}
+.hw-mega-tag {
+  display: inline-block;
+  padding: 0.1rem 0.42rem;
+  border-radius: 5px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.75);
+}
+.hw-mega-tag.npu {
+  background: rgba(48, 209, 88, 0.14);
+  border-color: rgba(48, 209, 88, 0.35);
+  color: #30d158;
+}
+.hw-mega-specs-btn {
+  padding: 0.32rem 0.62rem;
+  margin-right: 0.35rem;
+  background: rgba(10, 132, 255, 0.12);
+  border: 1px solid rgba(10, 132, 255, 0.32);
+  border-radius: 8px;
+  color: #64d2ff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.hw-mega-specs-btn:hover {
+  background: rgba(10, 132, 255, 0.25);
+  color: #ffffff;
+}
+.hw-mega-detail-row td {
+  white-space: normal !important;
+  background: rgba(10, 12, 18, 0.72);
+  padding: 1rem 1.15rem !important;
+}
+.hw-mega-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+}
+.hw-mega-detail-group {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 0.7rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+.hw-mega-detail-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64d2ff;
+  margin-bottom: 0.2rem;
+}
+.hw-mega-detail-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.73rem;
+  line-height: 1.35;
+}
+.hw-mega-detail-kv span {
+  color: rgba(255, 255, 255, 0.52);
+}
+.hw-mega-detail-kv strong {
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 500;
+  text-align: right;
+}

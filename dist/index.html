@@ -31,7 +31,7 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
 <!-- Apple-Grade Minimalist Liquid Glass Stylesheet -->
-<link href="styles.css?v=12" rel="stylesheet"/>
+<link href="styles.css?v=13" rel="stylesheet"/>
 </head>
 <body>
 <!-- Tactile Micro-Grain OLED Texture -->
@@ -926,7 +926,7 @@ assert!(response.is_ok());</code></pre>
     </label>
     <div class="hw-counter-pill" id="hw-cpu-counter">
       <span class="hw-counter-dot"></span>
-      <span id="hw-counter-text">3,417 Processors Cataloged</span>
+      <span id="hw-counter-text">4,400+ Processors Cataloged</span>
     </div>
   </div>
 
@@ -944,7 +944,7 @@ assert!(response.is_ok());</code></pre>
       <div class="hw-selected-cpu-specs" id="hw-selected-specs">24 Cores / 24 Threads • 3.70 GHz Base • 5.70 GHz Turbo • 250W TDP • FCLGA1851</div>
     </div>
     <div class="hw-selected-cpu-actions">
-      <button type="button" id="hw-open-search-btn" class="hw-change-cpu-btn" title="Search and select from 3,417 CPUs">
+      <button type="button" id="hw-open-search-btn" class="hw-change-cpu-btn" title="Search and select from 4,400+ CPUs">
         <span>🔍 Search / Change</span>
       </button>
       <button type="button" id="hw-mega-list-btn" class="hw-mega-btn" aria-haspopup="dialog" aria-controls="hw-mega-modal">
@@ -960,7 +960,7 @@ assert!(response.is_ok());</code></pre>
       <span class="hw-search-icon" aria-hidden="true">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       </span>
-      <input type="text" id="hw-cpu-search-input" class="hw-search-filter" placeholder="Search 3,600+ CPUs by SKU, series, or architecture (e.g. Core 5 120U, Core 7 250H, Ultra 9 388H, 285K, 9950X)..." autocomplete="off" />
+      <input type="text" id="hw-cpu-search-input" class="hw-search-filter" placeholder="Search 4,400+ CPUs by SKU, OPN, series, socket, or architecture (e.g. 9950X, EPYC 9996, X199, 285K)..." autocomplete="off" />
       <button type="button" id="hw-search-clear-btn" class="hw-search-clear-btn" aria-label="Clear Search" style="display: none;">✕</button>
     </div>
 
@@ -1101,6 +1101,22 @@ assert!(response.is_ok());</code></pre>
             <div class="hw-mini-spec">
               <span class="hw-mini-label">Silicon Lifecycle</span>
               <span class="hw-mini-val" id="hw-spec-status">Launched (Q4'24) • Desktop</span>
+            </div>
+          </div>
+
+          <!-- Complete Official Datasheet Categories (All Populated Attributes) -->
+          <div class="hw-datasheet-section" id="hw-full-datasheet-wrap">
+            <div class="hw-datasheet-header">
+              <div class="hw-datasheet-title-group">
+                <span class="hw-datasheet-eyebrow">Official Silicon Datasheet</span>
+                <span class="hw-datasheet-summary" id="hw-datasheet-summary">All verified hardware categories for selected silicon</span>
+              </div>
+              <button type="button" class="hw-datasheet-toggle-btn" id="hw-datasheet-toggle-btn" aria-expanded="true" aria-controls="hw-full-datasheet-grid">
+                <span>Hide All Categories</span>
+              </button>
+            </div>
+            <div class="hw-datasheet-grid" id="hw-full-datasheet-grid">
+              <!-- Populated dynamically from CPU catalog -->
             </div>
           </div>
 
@@ -1609,7 +1625,7 @@ assert!(response.is_ok());</code></pre>
         </div>
         <h3 id="hw-mega-modal-title" class="hw-mega-title">Complete Silicon Catalog</h3>
         <p class="hw-mega-sub">
-          Browse all <span id="hw-mega-total-count">3,600+</span> cataloged processors across 53 architectures with verified official ARK specifications, physical topologies, platform sockets, and Linux kernel compute drivers.
+          Browse all <span id="hw-mega-total-count">4,400+</span> cataloged processors across Intel &amp; AMD (Client, Server EPYC/Opteron, and Embedded) with complete official datasheet categories, physical topologies, sockets, and Linux kernel compute drivers.
         </p>
       </div>
       <button type="button" id="hw-mega-close-btn" class="hw-mega-close-btn" aria-label="Close Silicon Matrix Modal">✕</button>
@@ -1621,8 +1637,16 @@ assert!(response.is_ok());</code></pre>
         <span class="hw-search-icon" aria-hidden="true">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         </span>
-        <input type="text" id="hw-mega-search-input" class="hw-mega-search-input" placeholder="Search all 3,600+ cataloged CPUs by SKU, series, architecture, socket, or lithography..." autocomplete="off" />
-        <span class="hw-mega-match-counter" id="hw-mega-match-counter">Showing 3,600+ CPUs</span>
+        <input type="text" id="hw-mega-search-input" class="hw-mega-search-input" placeholder="Search all 4,400+ cataloged CPUs by SKU, OPN, series, architecture, socket, or lithography..." autocomplete="off" />
+        <span class="hw-mega-match-counter" id="hw-mega-match-counter">Showing 4,400+ CPUs</span>
+      </div>
+      <div class="hw-mega-filters" id="hw-mega-filters" role="group" aria-label="Filter processors by catalog">
+        <button type="button" class="hw-mega-filter-pill active" data-filter="all">All Processors</button>
+        <button type="button" class="hw-mega-filter-pill" data-filter="amd-client">AMD Client &amp; Workstation</button>
+        <button type="button" class="hw-mega-filter-pill" data-filter="amd-server">AMD Server (EPYC / Opteron)</button>
+        <button type="button" class="hw-mega-filter-pill" data-filter="amd-embedded">AMD Embedded</button>
+        <button type="button" class="hw-mega-filter-pill" data-filter="intel">Intel Catalog</button>
+        <button type="button" class="hw-mega-filter-pill" data-filter="npu">AI NPU Accelerated</button>
       </div>
     </div>
 
@@ -1979,6 +2003,7 @@ assert!(response.is_ok());</code></pre>
 </footer>
 </div>
 <!-- Ambient Animation & Navigation Scripts -->
-<script src="app.js?v=12"></script>
+<script src="data/amd-cpus.js?v=1"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
