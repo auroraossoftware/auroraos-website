@@ -21,7 +21,69 @@ document.addEventListener('DOMContentLoaded', () => {
   initHardwareHotspots();
   initHardwareCalculator();
   initHardwareDocsTabs();
+  initScrollUtilities();
 });
+
+function copyTextToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  }
+  return fallbackCopy(text);
+
+  function fallbackCopy(val) {
+    return new Promise((resolve, reject) => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        resolve();
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+}
+
+function initScrollUtilities() {
+  const progressBar = document.getElementById('scroll-progress-bar');
+  const topBtn = document.getElementById('back-to-top-btn');
+  if (!progressBar && !topBtn) return;
+
+  let ticking = false;
+  function updateScrollUI() {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if (progressBar) {
+      const pct = Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100));
+      progressBar.style.width = `${pct.toFixed(2)}%`;
+    }
+    if (topBtn) {
+      topBtn.classList.toggle('visible', scrollTop > 520);
+    }
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(updateScrollUI);
+      ticking = true;
+    }
+  }, { passive: true });
+
+  if (topBtn) {
+    topBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  updateScrollUI();
+}
 
 /* ==========================================================================
    1. Dynamic Ethereal Northern Lights Canvas (Apple Celestial Palette)
@@ -156,15 +218,21 @@ function initAmbientAurora() {
    2. Liquid Glass 2.0 Dynamic Cursor Specular Glare
    ========================================================================== */
 function initSpecularGlassGlare() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cards = document.querySelectorAll('.liquid-glass, .hardware-chassis');
 
   cards.forEach(card => {
+    let rafId = 0;
     card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      card.style.setProperty('--mouse-x', `${x}px`);
-      card.style.setProperty('--mouse-y', `${y}px`);
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+        rafId = 0;
+      });
     });
   });
 }
@@ -206,25 +274,45 @@ function initHeroTitaniumSpecular() {
 function initHubTabs() {
   const tabNavs = document.querySelectorAll("[data-hub-nav]");
   tabNavs.forEach(nav => {
+    nav.setAttribute("role", "tablist");
     const tabs = nav.querySelectorAll(".hub-tab-btn");
     const container = nav.closest(".hub-container") || nav.parentElement;
     const panes = container.querySelectorAll(".hub-tab-pane");
+    const tabList = Array.from(tabs);
 
-    tabs.forEach(tab => {
+    tabs.forEach((tab, idx) => {
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", tab.classList.contains("active") ? "true" : "false");
+
       tab.addEventListener("click", () => {
         const targetId = tab.getAttribute("data-hub-target");
         if (!targetId) return;
 
-        tabs.forEach(t => t.classList.remove("active"));
+        tabs.forEach(t => {
+          t.classList.remove("active");
+          t.setAttribute("aria-selected", "false");
+        });
         panes.forEach(p => p.classList.remove("active"));
 
         tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
         const targetPane = document.getElementById(targetId);
         if (targetPane) {
           targetPane.classList.add("active");
           targetPane.querySelectorAll(".reveal-on-scroll").forEach(el => {
             el.classList.add("revealed");
           });
+        }
+      });
+
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const nextIdx = e.key === "ArrowRight"
+            ? (idx + 1) % tabList.length
+            : (idx - 1 + tabList.length) % tabList.length;
+          tabList[nextIdx].focus();
+          tabList[nextIdx].click();
         }
       });
     });
@@ -262,19 +350,38 @@ function initShowcaseSwitcher() {
   const panels = document.querySelectorAll('.showcase-panel');
 
   if (!tabs.length || !panels.length) return;
+  const tabList = Array.from(tabs);
 
-  tabs.forEach(tab => {
+  tabs.forEach((tab, idx) => {
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-selected', tab.classList.contains('active') ? 'true' : 'false');
+
     tab.addEventListener('click', () => {
       const targetId = tab.getAttribute('data-target');
       if (!targetId) return;
 
-      tabs.forEach(t => t.classList.remove('active'));
+      tabs.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
       panels.forEach(p => p.classList.remove('active'));
 
       tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
       const targetPanel = document.getElementById(targetId);
       if (targetPanel) {
         targetPanel.classList.add('active');
+      }
+    });
+
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const nextIdx = e.key === 'ArrowRight'
+          ? (idx + 1) % tabList.length
+          : (idx - 1 + tabList.length) % tabList.length;
+        tabList[nextIdx].focus();
+        tabList[nextIdx].click();
       }
     });
   });
@@ -492,9 +599,11 @@ function initSpotlightPlayground() {
     });
   });
 
-  // Global ⌘K / Ctrl+K keyboard shortcut to cycle interactive presets
+  // Global ⌘K / Ctrl+K keyboard shortcut to cycle interactive presets (when not typing in a form field)
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) return;
       e.preventDefault();
       const currentActive = document.querySelector('.spotlight-preset-chip.active');
       const keys = Object.keys(presets);
@@ -581,13 +690,17 @@ function initTopologyStack() {
   };
 
   cards.forEach(card => {
-    card.addEventListener('click', () => {
+    function activateLayer() {
       const layer = card.getAttribute('data-layer');
       const data = layerData[layer];
       if (!data) return;
 
-      cards.forEach(c => c.classList.remove('active'));
+      cards.forEach(c => {
+        c.classList.remove('active');
+        c.setAttribute('aria-pressed', 'false');
+      });
       card.classList.add('active');
+      card.setAttribute('aria-pressed', 'true');
 
       if (tagEl) tagEl.textContent = data.tag;
       if (titleEl) titleEl.textContent = data.title;
@@ -604,6 +717,14 @@ function initTopologyStack() {
       if (m3Lbl) m3Lbl.textContent = data.m3Lbl;
       if (fileEl) fileEl.textContent = data.file;
       if (codeEl) codeEl.textContent = data.code;
+    }
+
+    card.addEventListener('click', activateLayer);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activateLayer();
+      }
     });
   });
 }
@@ -714,7 +835,7 @@ function initTerminalVerification() {
 
   if (copyBtn) {
     copyBtn.addEventListener('click', () => {
-      navigator.clipboard.writeText(cloneCmd).then(() => {
+      copyTextToClipboard(cloneCmd).then(() => {
         if (copyText) copyText.textContent = 'Copied! ✓';
         if (copyIcon) copyIcon.textContent = '✓';
         setTimeout(() => {
@@ -722,7 +843,7 @@ function initTerminalVerification() {
           if (copyIcon) copyIcon.textContent = '📋';
         }, 2000);
       }).catch(() => {
-        if (copyText) copyText.textContent = 'Copied! ✓';
+        if (copyText) copyText.textContent = 'Copy Failed';
       });
     });
   }
@@ -82104,9 +82225,23 @@ const HW_DATABASE = {
     'ram-128': {
       capacity: 128,
       usableAI: 118.0,
-      label: '128 GB+ (Local LLM Laboratory)',
+      label: '128 GB (Extreme Enterprise Tier)',
       bestQuant: 'Q4_K_M for 70B / Q8_0 for 32B',
       status: 'Extreme Research Lab'
+    },
+    'ram-256': {
+      capacity: 256,
+      usableAI: 240.0,
+      label: '256 GB (Multi-Channel EPYC / Xeon Lab)',
+      bestQuant: 'Q8_0 for 70B / Q4_K_M for 235B+',
+      status: 'Multi-Channel Server'
+    },
+    'ram-512': {
+      capacity: 512,
+      usableAI: 488.0,
+      label: '512 GB+ (Datacenter Large-Model Pool)',
+      bestQuant: 'FP16 for 70B / Q4_K_M for 405B–671B',
+      status: 'Datacenter Cluster Node'
     }
   }
 };
@@ -82388,7 +82523,7 @@ function initHardwareCalculator() {
     let effectiveTier = gpu.tier;
     let effectiveTierLabel = gpu.tierLabel;
 
-    const ramMultiplier = ram.capacity >= 64 ? 1.15 : (ram.capacity <= 8 ? 0.78 : 1.0);
+    const ramMultiplier = ram.capacity >= 256 ? 1.24 : (ram.capacity >= 64 ? 1.15 : (ram.capacity <= 8 ? 0.78 : 1.0));
 
     if (gpu.isUnified) {
       vramTotalGB = ram.capacity;
@@ -82537,6 +82672,45 @@ function initHardwareCalculator() {
   cpuSelect.addEventListener('change', recalculate);
   gpuSelect.addEventListener('change', recalculate);
   ramSelect.addEventListener('change', recalculate);
+
+  // Copy verification command & full build summary buttons
+  const copyVerifyBtn = document.getElementById('hw-copy-verify-btn');
+  if (copyVerifyBtn) {
+    copyVerifyBtn.addEventListener('click', () => {
+      const cmdEl = document.getElementById('hw-verify-cmd');
+      if (!cmdEl) return;
+      copyTextToClipboard(cmdEl.textContent.trim()).then(() => {
+        copyVerifyBtn.textContent = 'Copied ✓';
+        setTimeout(() => { copyVerifyBtn.textContent = 'Copy'; }, 1800);
+      });
+    });
+  }
+
+  const copySummaryBtn = document.getElementById('hw-copy-summary-btn');
+  if (copySummaryBtn) {
+    copySummaryBtn.addEventListener('click', () => {
+      const cpu = HW_DATABASE.cpus[cpuSelect.value] || {};
+      const gpu = HW_DATABASE.gpus[gpuSelect.value] || {};
+      const ram = HW_DATABASE.rams[ramSelect.value] || {};
+      const gen = document.getElementById('hw-tok-gen')?.textContent || '—';
+      const prompt = document.getElementById('hw-tok-prompt')?.textContent || '—';
+      const tier = document.getElementById('hw-tier-badge')?.textContent.trim() || '—';
+      const summary = [
+        `Aurora OS Silicon Simulation`,
+        `CPU: ${cpu.name || cpuSelect.value}`,
+        `GPU: ${gpu.name || gpuSelect.value}`,
+        `RAM: ${ram.label || ramSelect.value}`,
+        `Tier: ${tier}`,
+        `Throughput: ${gen} tok/s gen • ${prompt} tok/s prompt`,
+        `Vector ISA: ${cpu.vector || '—'} | NPU: ${cpu.npu || '—'}`,
+        `Compute Stack: ${gpu.driver || '—'}`
+      ].join('\n');
+      copyTextToClipboard(summary).then(() => {
+        copySummaryBtn.textContent = 'Summary Copied ✓';
+        setTimeout(() => { copySummaryBtn.textContent = 'Copy Build Summary'; }, 1800);
+      });
+    });
+  }
 
   // Datasheet expand/collapse toggle
   const datasheetToggleBtn = document.getElementById('hw-datasheet-toggle-btn');

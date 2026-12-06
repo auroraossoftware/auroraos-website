@@ -31,9 +31,11 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
 <!-- Apple-Grade Minimalist Liquid Glass Stylesheet -->
-<link href="styles.css?v=14" rel="stylesheet"/>
+<link href="styles.css?v=15" rel="stylesheet"/>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="scroll-progress-bar" id="scroll-progress-bar" aria-hidden="true"></div>
 <!-- Tactile Micro-Grain OLED Texture -->
 <div class="noise-overlay"></div>
 <!-- Dynamic Ethereal Aurora Background Canvas -->
@@ -77,7 +79,7 @@
 </div>
 </header>
 <!-- Main Content -->
-<main>
+<main id="main-content">
 <!-- Hero Section -->
 <section class="hero-section" id="overview">
 <div class="container">
@@ -177,7 +179,7 @@
 <div class="spotlight-command-palette liquid-glass">
 <div class="palette-query-row">
 <span class="palette-icon">✦</span>
-<span class="palette-text" id="spotlight-query">"Prepare coding environment and optimize thread priority."</span>
+<span class="palette-text" id="spotlight-query">"Prepare coding environment and isolate workspace"</span>
 <span class="palette-key" title="Keyboard Shortcut: ⌘K or Ctrl+K">⌘K</span>
 </div>
 <!-- Interactive Quick Prompts -->
@@ -196,10 +198,10 @@
 <span id="spotlight-status-label">AURORA INTELLIGENCE RESPONDED</span>
 </div>
 <div class="palette-result-content">
-<strong>System adjusted:</strong> <span id="spotlight-result-text">4 performance cores reserved for compiler. Notification daemon muted. Background indexing throttled.</span>
+<strong>System adjusted:</strong> <span id="spotlight-result-text">Workspace ~/dev/aurora isolated under Linux openat2. Bound to anonymous socketpair(AF_UNIX). Zero ambient cloud access.</span>
 </div>
 <div class="palette-meta-line" id="spotlight-meta-line">
-<span id="spotlight-meta-latency">✓ Executed in 0.18 ms</span>
+<span id="spotlight-meta-latency">✓ Executed in 0.141 ms</span>
 <span>•</span>
 <span id="spotlight-meta-security">Zero cloud telemetry</span>
 <span>•</span>
@@ -398,7 +400,7 @@
 <!-- Left: Interactive Layers Stack -->
 <div class="topology-stack">
 <!-- Layer 4: Desktop Shell -->
-<div class="topology-layer-card liquid-glass active" data-layer="shell">
+<div class="topology-layer-card liquid-glass active" data-layer="shell" role="button" tabindex="0" aria-pressed="true">
 <div class="layer-indicator">Layer 4</div>
 <div class="layer-info">
 <div class="layer-title-row">
@@ -410,7 +412,7 @@
 <div class="layer-arrow">→</div>
 </div>
 <!-- Layer 3: Daemon -->
-<div class="topology-layer-card liquid-glass" data-layer="daemon">
+<div class="topology-layer-card liquid-glass" data-layer="daemon" role="button" tabindex="0" aria-pressed="false">
 <div class="layer-indicator">Layer 3</div>
 <div class="layer-info">
 <div class="layer-title-row">
@@ -422,7 +424,7 @@
 <div class="layer-arrow">→</div>
 </div>
 <!-- Layer 2: Linux Kernel & Sandboxing -->
-<div class="topology-layer-card liquid-glass" data-layer="kernel">
+<div class="topology-layer-card liquid-glass" data-layer="kernel" role="button" tabindex="0" aria-pressed="false">
 <div class="layer-indicator">Layer 2</div>
 <div class="layer-info">
 <div class="layer-title-row">
@@ -434,7 +436,7 @@
 <div class="layer-arrow">→</div>
 </div>
 <!-- Layer 1: Hardware Silicon -->
-<div class="topology-layer-card liquid-glass" data-layer="silicon">
+<div class="topology-layer-card liquid-glass" data-layer="silicon" role="button" tabindex="0" aria-pressed="false">
 <div class="layer-indicator">Layer 1</div>
 <div class="layer-info">
 <div class="layer-title-row">
@@ -1048,7 +1050,9 @@ assert!(response.is_ok());</code></pre>
         <option value="ram-16">16 GB (Desktop Baseline Tier)</option>
         <option selected="" value="ram-32">32 GB (Recommended Sweet-Spot Tier)</option>
         <option value="ram-64">64 GB (Workstation &amp; Laboratory Tier)</option>
-        <option value="ram-128">128 GB+ (Extreme Enterprise Tier)</option>
+        <option value="ram-128">128 GB (Extreme Enterprise Tier)</option>
+        <option value="ram-256">256 GB (Multi-Channel EPYC / Xeon Lab)</option>
+        <option value="ram-512">512 GB+ (Datacenter Large-Model Pool)</option>
       </select>
       <span class="hw-select-chevron">▼</span>
     </div>
@@ -1167,11 +1171,11 @@ assert!(response.is_ok());</code></pre>
 </div>
 <div class="hw-deck-card">
 <span class="hw-deck-label">Processor Vector SIMD</span>
-<span class="hw-deck-value accent-blue" id="hw-vector-isa">AVX-512 (Native 512-bit) + VNNI</span>
+<span class="hw-deck-value accent-blue" id="hw-vector-isa">AVX2 + VNNI + Intel AMX</span>
 </div>
 <div class="hw-deck-card">
 <span class="hw-deck-label">Neural Processing Unit (NPU)</span>
-<span class="hw-deck-value accent-green" id="hw-npu-status">AMD XDNA 2 (50 NPU TOPS)</span>
+<span class="hw-deck-value accent-green" id="hw-npu-status">Intel NPU 3 (13 TOPS)</span>
 </div>
 <div class="hw-deck-card">
 <span class="hw-deck-label">Thermal / Power Profile</span>
@@ -1187,6 +1191,8 @@ assert!(response.is_ok());</code></pre>
 <div class="hw-term-info">
 <span class="hw-term-tag" style="background: rgba(48, 209, 88, 0.15); color: #30d158; border-color: rgba(48, 209, 88, 0.3);">Verification Command</span>
 <code class="hw-term-code" id="hw-verify-cmd">nvidia-smi --query-gpu=gpu_name,driver_version --format=csv</code>
+<button type="button" class="hw-copy-mini-btn" id="hw-copy-verify-btn" title="Copy verification command">Copy</button>
+<button type="button" class="hw-copy-mini-btn accent" id="hw-copy-summary-btn" title="Copy full hardware simulation summary">Copy Build Summary</button>
 </div>
 </div>
 </div>
@@ -2034,8 +2040,9 @@ assert!(response.is_ok());</code></pre>
 </div>
 </footer>
 </div>
+<button aria-label="Back to top" class="back-to-top-btn" id="back-to-top-btn" type="button">↑ Top</button>
 <!-- Ambient Animation & Navigation Scripts -->
 <script src="data/amd-cpus.js?v=1"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

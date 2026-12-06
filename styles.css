@@ -4982,3 +4982,111 @@ pre code,
   font-weight: 500;
   text-align: right;
 }
+
+/* ==========================================================================
+   Site-Wide Accessibility, Scroll Progress, Back-to-Top & Copy Actions
+   ========================================================================== */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 100000;
+  padding: 0.6rem 1rem;
+  background: #0a84ff;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 1rem;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+:focus-visible {
+  outline: 2px solid rgba(100, 210, 255, 0.85);
+  outline-offset: 2px;
+}
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 2px;
+  z-index: 10000;
+  background: linear-gradient(90deg, #2997ff, #30d158, #bf5af2);
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+.back-to-top-btn {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 9500;
+  padding: 0.55rem 0.95rem;
+  background: rgba(18, 20, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.back-to-top-btn.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.back-to-top-btn:hover {
+  background: rgba(41, 151, 255, 0.25);
+  border-color: rgba(100, 210, 255, 0.55);
+  transform: translateY(-2px);
+}
+.hw-copy-mini-btn {
+  padding: 0.26rem 0.62rem;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 7px;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+.hw-copy-mini-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+.hw-copy-mini-btn.accent {
+  background: rgba(10, 132, 255, 0.16);
+  border-color: rgba(10, 132, 255, 0.38);
+  color: #64d2ff;
+}
+.hw-copy-mini-btn.accent:hover {
+  background: rgba(10, 132, 255, 0.28);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-shimmer-dot,
+  .hw-pulse-dot,
+  .hw-counter-dot,
+  .pulsing-dot,
+  .titanium-glint,
+  .hotspot-pulse {
+    animation: none !important;
+  }
+  .reveal-on-scroll {
+    transition: none !important;
+  }
+}
