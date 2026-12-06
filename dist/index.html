@@ -31,7 +31,7 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
 <!-- Apple-Grade Minimalist Liquid Glass Stylesheet -->
-<link href="styles.css?v=13" rel="stylesheet"/>
+<link href="styles.css?v=14" rel="stylesheet"/>
 </head>
 <body>
 <!-- Tactile Micro-Grain OLED Texture -->
@@ -937,25 +937,46 @@ assert!(response.is_ok());</code></pre>
   <div class="hw-selected-cpu-card" id="hw-selected-cpu-card">
     <div class="hw-selected-cpu-main">
       <div class="hw-selected-cpu-badge-row">
+        <span class="hw-selected-status-pill">
+          <span class="hw-pulse-dot"></span>
+          <span>Active Silicon</span>
+        </span>
         <span class="hw-selected-arch-tag" id="hw-selected-arch">Arrow Lake x86_64</span>
         <span class="hw-selected-node-tag" id="hw-selected-node">TSMC N3B (3nm)</span>
+        <span class="hw-selected-dataset-tag" id="hw-selected-dataset">Intel Catalog</span>
+        <span class="hw-selected-npu-tag" id="hw-selected-npu-pill" style="display: none;">AI NPU</span>
       </div>
-      <div class="hw-selected-cpu-name" id="hw-selected-name">Intel Core Ultra 9 285K (24C, 5.70 GHz, 250W)</div>
-      <div class="hw-selected-cpu-specs" id="hw-selected-specs">24 Cores / 24 Threads • 3.70 GHz Base • 5.70 GHz Turbo • 250W TDP • FCLGA1851</div>
+      <div class="hw-selected-cpu-name" id="hw-selected-name">Intel Core Ultra 9 285K (24C/24T, 5.70 GHz, 250W)</div>
+      <div class="hw-selected-cpu-specs" id="hw-selected-specs">
+        <span class="hw-selected-spec-chip">24C / 24T</span>
+        <span class="hw-selected-spec-chip">3.70 GHz Base • 5.70 GHz Boost</span>
+        <span class="hw-selected-spec-chip">250W TDP</span>
+        <span class="hw-selected-spec-chip">FCLGA1851</span>
+      </div>
     </div>
     <div class="hw-selected-cpu-actions">
       <button type="button" id="hw-open-search-btn" class="hw-change-cpu-btn" title="Search and select from 4,400+ CPUs">
-        <span>🔍 Search / Change</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <span>Search / Switch</span>
       </button>
       <button type="button" id="hw-mega-list-btn" class="hw-mega-btn" aria-haspopup="dialog" aria-controls="hw-mega-modal">
-        <span class="hw-mega-btn-icon">📋</span>
-        <span class="hw-mega-btn-text">Mega Directory</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <span class="hw-mega-btn-text">Browse All CPUs</span>
       </button>
     </div>
   </div>
 
   <!-- Interactive Search & Filter Panel -->
   <div class="hw-custom-search-container" id="hw-custom-search-box">
+    <div class="hw-quick-filters" id="hw-selector-filters" role="group" aria-label="Filter CPU catalog">
+      <button type="button" class="hw-quick-filter active" data-filter="all">All CPUs</button>
+      <button type="button" class="hw-quick-filter" data-filter="amd-client">AMD Client</button>
+      <button type="button" class="hw-quick-filter" data-filter="amd-server">AMD Server (EPYC)</button>
+      <button type="button" class="hw-quick-filter" data-filter="amd-embedded">AMD Embedded</button>
+      <button type="button" class="hw-quick-filter" data-filter="intel">Intel</button>
+      <button type="button" class="hw-quick-filter" data-filter="npu">AI NPU</button>
+    </div>
+
     <div class="hw-search-input-wrapper">
       <span class="hw-search-icon" aria-hidden="true">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -968,11 +989,22 @@ assert!(response.is_ok());</code></pre>
     <div class="hw-search-results-dropdown" id="hw-search-results-dropdown" style="display: none;">
       <div class="hw-results-header">
         <span id="hw-results-count">Matching Processors</span>
-        <span class="hw-results-hint">Click any processor to select</span>
+        <span class="hw-results-hint">↑↓ Navigate • Enter Select • Esc Close</span>
       </div>
       <div class="hw-results-list" id="hw-results-list">
         <!-- Injected via JavaScript from HW_DATABASE.cpus -->
       </div>
+    </div>
+
+    <!-- Quick Benchmark Presets -->
+    <div class="hw-preset-row" id="hw-quick-presets">
+      <span class="hw-preset-label">Quick Switch:</span>
+      <button type="button" class="hw-preset-chip active" data-preset-key="intel-ultra-9-285k">Core Ultra 9 285K</button>
+      <button type="button" class="hw-preset-chip" data-preset-key="amd-ryzen-9-9950x">Ryzen 9 9950X</button>
+      <button type="button" class="hw-preset-chip" data-preset-key="amd-ryzen-ai-max-plus-pro-495">Ryzen AI Max+ PRO 495</button>
+      <button type="button" class="hw-preset-chip" data-preset-key="amd-epyc-9996">EPYC 9996 (256C)</button>
+      <button type="button" class="hw-preset-chip" data-preset-key="amd-ryzen-ai-embedded-x199">Ryzen AI Emb X199</button>
+      <button type="button" class="hw-preset-chip" data-preset-key="amd-threadripper-pro-7995wx">Threadripper 7995WX</button>
     </div>
   </div>
 </div>
@@ -2004,6 +2036,6 @@ assert!(response.is_ok());</code></pre>
 </div>
 <!-- Ambient Animation & Navigation Scripts -->
 <script src="data/amd-cpus.js?v=1"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

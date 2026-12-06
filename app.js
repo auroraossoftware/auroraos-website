@@ -82466,23 +82466,53 @@ function initHardwareCalculator() {
 
     hwRenderFullDatasheet(cpu);
 
-    // Update Active Selected CPU Card
+    // Update Active Selected CPU Card (preserving action buttons)
     const selName = document.getElementById('hw-selected-name');
     const selArch = document.getElementById('hw-selected-arch');
     const selNode = document.getElementById('hw-selected-node');
+    const selDataset = document.getElementById('hw-selected-dataset');
+    const selNpuPill = document.getElementById('hw-selected-npu-pill');
     const selSpecs = document.getElementById('hw-selected-specs');
 
     if (selName) selName.textContent = cpu.name || cpuKey;
     if (selArch) selArch.textContent = cpu.family || 'x86_64 Architecture';
     if (selNode) selNode.textContent = (cpu.lithography && cpu.lithography !== '—') ? cpu.lithography : 'Silicon FinFET';
+    if (selDataset) {
+      if (Array.isArray(cpu.datasets) && cpu.datasets.length) {
+        selDataset.textContent = cpu.datasets.join(' • ');
+      } else if (cpuKey.startsWith('intel-')) {
+        selDataset.textContent = 'Intel Catalog';
+      } else {
+        selDataset.textContent = cpu.segment || 'Hardware Catalog';
+      }
+    }
+    if (selNpuPill) {
+      selNpuPill.style.display = cpu.npuSupported ? 'inline-flex' : 'none';
+    }
     if (selSpecs) {
-      const parts = [];
-      if (cpu.cores && cpu.cores !== '—') parts.push(`${cpu.cores} Cores / ${cpu.threads || cpu.cores} Threads`);
-      if (cpu.baseFreq && cpu.baseFreq !== '—') parts.push(`${cpu.baseFreq} Base`);
-      if (cpu.turboFreq && cpu.turboFreq !== '—') parts.push(`${cpu.turboFreq} Boost`);
-      if (cpu.tdp && cpu.tdp !== '—') parts.push(`${cpu.tdp} TDP`);
-      if (cpu.socket && cpu.socket !== '—') parts.push(cpu.socket);
-      selSpecs.textContent = parts.join(' • ') || 'Verified Hardware Profile';
+      const chips = [];
+      if (cpu.cores && cpu.cores !== '—') chips.push(`${cpu.cores}C / ${cpu.threads || cpu.cores}T`);
+      if (cpu.baseFreq && cpu.baseFreq !== '—' && cpu.turboFreq && cpu.turboFreq !== '—') {
+        chips.push(`${cpu.baseFreq} Base • ${cpu.turboFreq} Boost`);
+      } else if (cpu.turboFreq && cpu.turboFreq !== '—') {
+        chips.push(`${cpu.turboFreq} Boost`);
+      } else if (cpu.baseFreq && cpu.baseFreq !== '—') {
+        chips.push(`${cpu.baseFreq} Base`);
+      }
+      if (cpu.tdp && cpu.tdp !== '—') chips.push(`${cpu.tdp} TDP`);
+      if (cpu.socket && cpu.socket !== '—') chips.push(cpu.socket);
+      if (cpu.specs && cpu.specs.opn) chips.push(`OPN ${cpu.specs.opn}`);
+      if (cpu.driver) chips.push(cpu.driver);
+      selSpecs.innerHTML = chips.length
+        ? chips.map(c => `<span class="hw-selected-spec-chip">${hwSafeEscape(c)}</span>`).join('')
+        : '<span class="hw-selected-spec-chip">Verified Hardware Profile</span>';
+    }
+
+    const presetContainer = document.getElementById('hw-quick-presets');
+    if (presetContainer) {
+      presetContainer.querySelectorAll('.hw-preset-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-preset-key') === cpuKey);
+      });
     }
 
     if (vramStatVal && vramBarFill) {
@@ -82540,9 +82570,10 @@ function initCustomCpuSelector(cpuSelect, recalculate) {
   const resultsList = document.getElementById('hw-results-list');
   const resultsCount = document.getElementById('hw-results-count');
   const openSearchBtn = document.getElementById('hw-open-search-btn');
-  const selectedCpuCard = document.getElementById('hw-selected-cpu-card');
   const counterText = document.getElementById('hw-counter-text');
   const searchContainer = document.getElementById('hw-custom-search-box');
+  const selectorFilters = document.getElementById('hw-selector-filters');
+  const quickPresets = document.getElementById('hw-quick-presets');
 
   if (!searchInput || !resultsList || !cpuSelect) return;
 
@@ -82555,12 +82586,23 @@ function initCustomCpuSelector(cpuSelect, recalculate) {
     openSearchBtn.title = `Search and select from ${allCpus.length.toLocaleString()} CPUs`;
   }
 
+  // Populate live counts on selector filter pills
+  if (selectorFilters) {
+    selectorFilters.querySelectorAll('.hw-quick-filter').forEach(pill => {
+      const mode = pill.getAttribute('data-filter') || 'all';
+      const count = hwFilterAndSortCpus(allCpus, '', mode).length;
+      const baseLabel = pill.textContent.replace(/\s*\([0-9,]+\)$/, '');
+      pill.textContent = `${baseLabel} (${count.toLocaleString()})`;
+    });
+  }
+
   let activeQuery = '';
+  let activeFilterMode = 'all';
   let debounceTimer = null;
   let focusedIndex = -1;
 
   function renderResults() {
-    const results = hwFilterAndSortCpus(allCpus, activeQuery, 'all');
+    const results = hwFilterAndSortCpus(allCpus, activeQuery, activeFilterMode);
     if (!activeQuery) {
       results.sort((a, b) => (b.cpu.factor || 1.0) - (a.cpu.factor || 1.0));
     }
@@ -82568,10 +82610,10 @@ function initCustomCpuSelector(cpuSelect, recalculate) {
     const displayResults = results.slice(0, 60);
 
     if (resultsCount) {
-      if (activeQuery) {
-        resultsCount.textContent = `${results.length.toLocaleString()} Processors Found`;
+      if (activeQuery || activeFilterMode !== 'all') {
+        resultsCount.textContent = `${results.length.toLocaleString()} Matching Processors`;
       } else {
-        resultsCount.textContent = `All Processors (${allCpus.length.toLocaleString()} Cataloged)`;
+        resultsCount.textContent = `Top Ranked (${allCpus.length.toLocaleString()} Cataloged)`;
       }
     }
 
@@ -82583,7 +82625,7 @@ function initCustomCpuSelector(cpuSelect, recalculate) {
         <div class="hw-no-results">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.4;margin-bottom:0.5rem;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           <div style="font-weight:600;color:#fff;">No processors matching "${hwSafeEscape(activeQuery)}"</div>
-          <div style="font-size:0.8rem;color:rgba(255,255,255,0.5);margin-top:0.25rem;">Try searching by SKU (e.g. 9950X, EPYC 9996, X199, 285K), OPN, socket (SP7, AM5, FP11), or codename</div>
+          <div style="font-size:0.8rem;color:rgba(255,255,255,0.5);margin-top:0.25rem;">Try another filter tab or search by SKU (e.g. 9950X, EPYC 9996, X199, 285K), OPN, or socket</div>
         </div>
       `;
       return;
@@ -82606,32 +82648,43 @@ function initCustomCpuSelector(cpuSelect, recalculate) {
         ? `<span class="hw-badge npu-badge">AI NPU</span>`
         : '';
 
+      const dsLabel = Array.isArray(cpu.datasets) && cpu.datasets.length
+        ? cpu.datasets[0]
+        : (key.startsWith('intel-') ? 'Intel' : '');
+      const dsBadge = dsLabel
+        ? `<span class="hw-badge dataset-badge">${hwSafeEscape(dsLabel)}</span>`
+        : '';
+
       const coresStr = cpu.cores && cpu.cores !== '—'
-        ? `${cpu.cores} Cores ${cpu.threads ? '(' + cpu.threads + 'T)' : ''}`
+        ? `${cpu.cores}C / ${cpu.threads || cpu.cores}T`
         : 'Specs Verified';
 
       const clockStr = cpu.turboFreq && cpu.turboFreq !== '—'
-        ? `Up to ${cpu.turboFreq}`
-        : (cpu.baseFreq || '');
+        ? `${cpu.turboFreq} Boost`
+        : (cpu.baseFreq && cpu.baseFreq !== '—' ? cpu.baseFreq : '');
+
+      const socketStr = cpu.socket && cpu.socket !== '—' ? cpu.socket : '';
+      const opnStr = cpu.specs && cpu.specs.opn ? `OPN ${cpu.specs.opn}` : '';
 
       card.innerHTML = `
         <div class="hw-item-left">
           <div class="hw-item-title-row">
             <span class="hw-item-name">${hwSafeEscape(cpu.name)}</span>
+            ${dsBadge}
             ${npuBadge}
           </div>
           <div class="hw-item-meta">
             <span>${hwSafeEscape(cpu.family || 'x86_64')}</span>
             <span class="hw-dot-sep">•</span>
-            <span>${coresStr}</span>
-            <span class="hw-dot-sep">•</span>
-            <span>${clockStr}</span>
-            <span class="hw-dot-sep">•</span>
+            <span>${hwSafeEscape(coresStr)}</span>
+            ${clockStr ? `<span class="hw-dot-sep">•</span><span>${hwSafeEscape(clockStr)}</span>` : ''}
+            ${socketStr ? `<span class="hw-dot-sep">•</span><span class="hw-meta-tag">${hwSafeEscape(socketStr)}</span>` : ''}
+            ${opnStr ? `<span class="hw-meta-tag">${hwSafeEscape(opnStr)}</span>` : ''}
             <span class="hw-meta-tag">${hwSafeEscape(cpu.tdp || 'Configurable')}</span>
           </div>
         </div>
         <div class="hw-item-right">
-          <span class="hw-select-indicator">${isSelected ? 'Active' : 'Select'}</span>
+          <span class="hw-select-indicator">${isSelected ? '✓ Active' : 'Select'}</span>
         </div>
       `;
 
@@ -82651,67 +82704,11 @@ function initCustomCpuSelector(cpuSelect, recalculate) {
       cpuSelect.dispatchEvent(new Event('change'));
     }
     closeDropdown();
-    updateSelectedCpuDisplay();
     if (recalculate) recalculate();
   }
 
-  function updateSelectedCpuDisplay() {
-    const selectedKey = cpuSelect.value;
-    const cpu = HW_DATABASE.cpus[selectedKey];
-    if (!cpu || !selectedCpuCard) return;
-
-    const npuBadge = cpu.npuSupported
-      ? `<span class="hw-card-npu-badge">
-           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-           NPU Accelerated
-         </span>`
-      : '';
-
-    selectedCpuCard.innerHTML = `
-      <div class="hw-card-glow"></div>
-      <div class="hw-card-inner">
-        <div class="hw-card-header">
-          <div class="hw-card-status">
-            <span class="hw-pulse-dot"></span>
-            ACTIVE SILICON CONFIGURATION
-          </div>
-          ${npuBadge}
-        </div>
-        <div class="hw-card-body">
-          <h4 class="hw-card-cpu-name">${hwSafeEscape(cpu.name)}</h4>
-          <div class="hw-card-specs-strip">
-            <div class="hw-spec-unit">
-              <span class="hw-spec-label">Architecture</span>
-              <span class="hw-spec-value">${hwSafeEscape(cpu.family || 'x86_64')}</span>
-            </div>
-            <div class="hw-spec-unit">
-              <span class="hw-spec-label">Compute Topology</span>
-              <span class="hw-spec-value">${cpu.cores && cpu.cores !== '—' ? cpu.cores + 'C / ' + (cpu.threads || cpu.cores) + 'T' : 'Standard'}</span>
-            </div>
-            <div class="hw-spec-unit">
-              <span class="hw-spec-label">Clocks (Base / Boost)</span>
-              <span class="hw-spec-value">${cpu.baseFreq || '—'} / ${cpu.turboFreq || '—'}</span>
-            </div>
-            <div class="hw-spec-unit">
-              <span class="hw-spec-label">Thermal Design Power</span>
-              <span class="hw-spec-value">${hwSafeEscape(cpu.tdp || '65W')}</span>
-            </div>
-            <div class="hw-spec-unit">
-              <span class="hw-spec-label">Lithography</span>
-              <span class="hw-spec-value">${hwSafeEscape(cpu.lithography || 'FinFET')}</span>
-            </div>
-            <div class="hw-spec-unit">
-              <span class="hw-spec-label">Linux Driver Stack</span>
-              <span class="hw-spec-value highlight">${hwSafeEscape(cpu.driver || 'Linux LTS 6.6+')}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
   function openDropdown() {
-    searchDropdown.style.display = 'block';
+    searchDropdown.style.display = 'flex';
     if (searchContainer) searchContainer.classList.add('dropdown-open');
     renderResults();
   }
@@ -82719,6 +82716,29 @@ function initCustomCpuSelector(cpuSelect, recalculate) {
   function closeDropdown() {
     searchDropdown.style.display = 'none';
     if (searchContainer) searchContainer.classList.remove('dropdown-open');
+  }
+
+  if (selectorFilters) {
+    selectorFilters.addEventListener('click', (e) => {
+      const pill = e.target.closest('.hw-quick-filter');
+      if (!pill) return;
+      selectorFilters.querySelectorAll('.hw-quick-filter').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeFilterMode = pill.getAttribute('data-filter') || 'all';
+      openDropdown();
+      searchInput.focus();
+    });
+  }
+
+  if (quickPresets) {
+    quickPresets.addEventListener('click', (e) => {
+      const btn = e.target.closest('.hw-preset-chip');
+      if (!btn) return;
+      const key = btn.getAttribute('data-preset-key');
+      if (key && HW_DATABASE.cpus[key]) {
+        selectCpu(key);
+      }
+    });
   }
 
   searchInput.addEventListener('focus', () => {
@@ -82799,17 +82819,11 @@ function initCustomCpuSelector(cpuSelect, recalculate) {
   }
 
   document.addEventListener('click', (e) => {
-    if (!searchContainer.contains(e.target)) {
+    const clickedOpenBtn = openSearchBtn && openSearchBtn.contains(e.target);
+    if (!clickedOpenBtn && !searchContainer.contains(e.target)) {
       closeDropdown();
     }
   });
-
-  cpuSelect.addEventListener('change', () => {
-    updateSelectedCpuDisplay();
-  });
-
-  // Initial render
-  updateSelectedCpuDisplay();
 }
 
 /* ==========================================================================
